@@ -7,8 +7,8 @@
 
 ## Current State
 - All 4 tests pass, validation and type-check pass, everything is pushed to `main`.
-- Not installed yet: the mod only ran from a development folder in the session that built it.
+- Installed at user scope from the GitHub repo, so new sessions load it. After a pushed version bump, run `claude plugin marketplace update usage-bar`, then `claude plugin update usage-bar@usage-bar`.
 - The one-line layout passes its tests but has not been confirmed on screen in the desktop app.
 
 ## Next Step
-- Install it with the command in `README.md`, then check the line in a new desktop session, narrow window included. If it is cut off, shorten the items in `hooks/register.tsx`.
+- Check the line in a new desktop session, narrow window included. If it is cut off, shorten the items in `hooks/register.tsx`.

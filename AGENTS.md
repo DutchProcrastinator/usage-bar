@@ -24,6 +24,10 @@
 - `claude plugin validate .`
 - `tsc -p .` (needs `.claude-plugin/types/`, which Claude Code writes when it loads the mod from a development folder)
 
+## Release to the installed copy
+- Sessions run the copy installed from GitHub, not this folder. After pushing a version bump: `claude plugin marketplace update usage-bar`, then `claude plugin update usage-bar@usage-bar`. Open sessions need a restart.
+- To try unpublished changes: `claude --plugin-dir .` (overrides the installed copy).
+
 ## State and commits
 - Verify first, then keep `TASKS.md`, `DECISIONS.md`, `README.md` and `HANDOFF.md` current.
 - Make small commits after verified changes and always `git push` to `origin` without asking.

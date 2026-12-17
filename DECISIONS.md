@@ -5,3 +5,4 @@
 - [2026-12-17] One compact line of text, no bars — the rows with bars did not fit under the prompt.
 - [2026-12-17] Context is colored by tokens (150K yellow, 175K orange, 200K red), limits by percentage (70%, 90%) — the size of a chat matters whatever the model's window.
 - [2026-12-17] The 5-hour start is the reset time minus five hours — Claude Code reports only the reset.
+- [2026-12-17] Installed from the GitHub repo rather than this folder — a half-finished edit here can't break the bar in every chat.

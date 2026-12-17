@@ -1,0 +1,13 @@
+{
+  "name": "usage-bar",
+  "owner": {
+    "name": "DutchProcrastinator"
+  },
+  "plugins": [
+    {
+      "name": "usage-bar",
+      "source": "./",
+      "description": "A slim line by the prompt with chat context, plan usage and when each limit resets"
+    }
+  ]
+}

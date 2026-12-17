@@ -1,0 +1,7 @@
+# DECISIONS.md — Architecture Decision Log
+
+- [2026-12-17] Built as a Claude Code mod — it is the supported way to change the app's interface and costs no tokens.
+- [2026-12-17] Draw through `PromptHint` on desktop — the line belongs under the prompt, and `StatusLine` exists only in the terminal.
+- [2026-12-17] One compact line of text, no bars — the rows with bars did not fit under the prompt.
+- [2026-12-17] Context is colored by tokens (150K yellow, 175K orange, 200K red), limits by percentage (70%, 90%) — the size of a chat matters whatever the model's window.
+- [2026-12-17] The 5-hour start is the reset time minus five hours — Claude Code reports only the reset.

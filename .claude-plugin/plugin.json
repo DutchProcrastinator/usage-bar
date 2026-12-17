@@ -1,0 +1,10 @@
+{
+  "name": "usage-bar",
+  "version": "0.5.0",
+  "description": "A slim line by the prompt with chat context, plan usage and when each limit resets",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "DutchProcrastinator"
+  },
+  "license": "GPL-3.0-or-later"
+}

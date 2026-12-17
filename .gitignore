@@ -1,0 +1,10 @@
+.claude-plugin/types/
+node_modules/
+.DS_Store
+*.swp
+*.log
+.env
+.env.local
+.vscode/
+.idea/
+.claude/settings.local.json

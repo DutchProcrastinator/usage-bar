@@ -1,7 +1,7 @@
 # HANDOFF.md
 
 ## Completed
-- Built the mod (0.5.0): one line with chat context, 5-hour limit (percentage, start, reset) and weekly limit (`hooks/register.tsx`, `types/index.d.ts`, `tests/usage-bar.test.tsx`).
+- Built the mod (0.5.1): one line with chat context (tokens and percentage), 5-hour limit (percentage, start, reset) and weekly limit (`hooks/register.tsx`, `types/index.d.ts`, `tests/usage-bar.test.tsx`).
 - Colors: context by tokens (150K/175K/200K), limits by percentage (70%/90%).
 - Created the project docs and the public repo: https://github.com/DutchProcrastinator/usage-bar.
 

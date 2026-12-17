@@ -3,10 +3,10 @@
 A Claude Code mod that keeps your chat context and plan usage in view, in one compact line by the prompt. It uses no tokens.
 
 ```
-Context 42%   5-hour 41% started 2h 14m ago · resets 01:00 (2h 46m)   Weekly 36% resets Mon 09:00 (3d 20h)
+Context 84k (42%)   5-hour 41% started 2h 14m ago · resets 01:00 (2h 46m)   Weekly 36% resets Mon 09:00 (3d 20h)
 ```
 
-- **Context:** how full the current chat is. It turns yellow at 150K tokens, orange at 175K and red at 200K.
+- **Context:** how many tokens the current chat holds, and how full that makes its context window. It turns yellow at 150K tokens, orange at 175K and red at 200K.
 - **5-hour and weekly limits:** the percentage used and when each resets. The percentage turns yellow at 70% and red at 90%.
 - **5-hour start:** worked out as five hours before the reset, since Claude Code only reports the reset.
 

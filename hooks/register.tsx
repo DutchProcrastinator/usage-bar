@@ -85,9 +85,19 @@ const refresh = async ($: EngineInterface) => {
 type Item = {
   label: string
   percent: number | null
+  /** Shown in place of the bare percentage. */
+  figure?: string
   details: string[]
   /** Colors the whole item, label included, in place of the percentage alone. */
   alert?: string
+}
+
+/** "950", "84k" or "1.2M"; rounded down, so it never runs ahead of a color. */
+const short = (tokens: number) => {
+  if (tokens < 1000) return String(tokens)
+  if (tokens < 1_000_000) return `${Math.floor(tokens / 1000)}k`
+
+  return `${Math.floor(tokens / 100_000) / 10}M`
 }
 
 /** Context is judged by its tokens, whatever the size of the window. */
@@ -106,6 +116,9 @@ const contextItem = ({ tokens, percent }: Context): Item => {
     label: 'Context',
     percent: percent ?? null,
     details: [],
+    ...(tokens !== undefined && {
+      figure: `${short(tokens)} (${percent ?? 0}%)`,
+    }),
     ...(alert && { alert }),
   }
 }
@@ -139,7 +152,7 @@ const bar = (
 
   return (
     <Box flexDirection="row" flexWrap="wrap" columnGap={3}>
-      {items.map(({ label, percent, details, alert }) => (
+      {items.map(({ label, percent, figure, details, alert }) => (
         <Box flexDirection="row" flexShrink={0} columnGap={1}>
           {alert ? (
             <Text color={alert}>{label}</Text>
@@ -150,7 +163,7 @@ const bar = (
             <Text dimColor>–</Text>
           ) : (
             <Text weight="semibold" tabular color={alert ?? (label === 'Context' ? 'success' : colorOf(percent))}>
-              {percent}%
+              {figure ?? `${percent}%`}
             </Text>
           )}
           {details.length > 0 && (

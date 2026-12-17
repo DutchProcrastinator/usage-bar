@@ -53,7 +53,7 @@ test('shows usage and resets on every surface, and counts down', async ($, on) =
 
   for (const surface of ['terminal', 'desktop', 'vscode', 'mobile'] as const) {
     const ui = await $.ui.mount(surface === 'desktop' ? HINT : { ...BAND, surface })
-    expect(await ui.find({ type: 'Text', text: /^42%$/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /^84k \(42%\)$/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /^34%$/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /^started 2h 50m ago · resets 14:30 \(2h 10m\)$/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /^92%$/ })).toBeDefined()
@@ -119,7 +119,7 @@ test('context turns yellow, orange and red by its tokens', async ($, on) => {
     await $.session.measure({ context, rateLimits: [], changed: ['context'] })
     const ui = await $.ui.mount(HINT)
     expect((await ui.find({ type: 'Text', text: /^Context$/ }))?.props.color).toBe(label)
-    expect((await ui.find({ type: 'Text', text: /^95%$/ }))?.props.color).toBe(figure)
+    expect((await ui.find({ type: 'Text', text: /^\d+k \(95%\)$/ }))?.props.color).toBe(figure)
     await ui.unmount()
   }
 })

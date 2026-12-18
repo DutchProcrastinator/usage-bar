@@ -7,3 +7,4 @@
 - [2026-12-17] The 5-hour start is the reset time minus five hours — Claude Code reports only the reset.
 - [2026-12-17] Installed from the GitHub repo rather than this folder — a half-finished edit here can't break the bar in every chat.
 - [2026-12-18] Empty the context on `session.end` with reason `clear`, and re-read it after `session.load` — a /clear fires no `session.start`.
+- [2026-12-18] Take the context from `session.measure` only, and ignore it after a /clear until a measurement says the context changed — `$.session.usage()` keeps the old chat's last response after a /clear.

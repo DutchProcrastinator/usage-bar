@@ -13,6 +13,10 @@ const clock = atom({ plugin: 'usage-bar', key: 'now' } as const, 0)
 // This chat's own, so it stays out of the store the sessions share.
 const chat = atom({ plugin: 'usage-bar', key: 'context' } as const, null)
 
+// After a /clear the engine still reports the old chat's last response as the
+// context, until the new chat's first response: ignore it until then.
+const cleared = atom({ plugin: 'usage-bar', key: 'cleared' } as const, false)
+
 type Shown = { current: Reading | null; context: Context | null; now: number }
 
 const LABELS: Record<string, string> = {
@@ -68,12 +72,17 @@ const keepContext = async ($: EngineInterface, context: Context) => {
   }))
 }
 
+/** Empties the context line, keeping the window, until the next response. */
+const clearContext = async ($: EngineInterface) => {
+  await update($, cleared, () => true)
+  await update($, chat, old => (old === null ? null : { window: old.window }))
+}
+
 /** Moves the countdown on, and takes a newer reading from another session. */
 const refresh = async ($: EngineInterface) => {
   const now = await $.clock.now()
   const stored = (await $.store.get(STORE_KEY)) as Reading | undefined
   await update($, clock, () => now)
-  await keepContext($, (await $.session.usage()).context)
 
   if (stored) {
     await update($, reading, mine =>
@@ -183,6 +192,7 @@ const bar = (
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await refresh($)
+    await keepContext($, (await $.session.usage()).context)
     // Only fills a gap: a session may hold figures older than the stored ones.
     if ((await read($, reading)) === null) {
       await keep($, (await $.session.usage()).rateLimits)
@@ -192,26 +202,37 @@ export const register: Register = on => {
     return next(e)
   })
 
+  // The context comes from here alone: pushed after each turn of this chat.
   on('session.measure', async ($, e, next) => {
     await keep($, e.rateLimits)
+    if (e.changed.includes('context')) await update($, cleared, () => false)
+    if (!(await read($, cleared))) await keepContext($, e.context)
     await refresh($)
 
     return next(e)
   })
 
   // A /clear starts an empty conversation in this process and fires no
-  // session.start, so the old chat's context would stay until the next tick.
+  // session.start, so the old chat's context would stay on the line.
   on('session.end', async ($, e, next) => {
-    if (e.reason === 'clear') {
-      await update($, chat, old => (old === null ? null : { window: old.window }))
-    }
+    if (e.reason === 'clear') await clearContext($)
 
     return next(e)
   })
 
-  // A resume, branch or rewind swaps the conversation too: read it once bound.
+  // A /clear raises this too, as `{ messages: [] }`; a resume, branch or
+  // rewind swaps the conversation for one with rows: read it once bound.
   on('session.load', async ($, e, next) => {
+    const isClear = e.id === undefined && e.messages?.length === 0
     const bound = await next(e)
+    if (bound.skip !== undefined) return bound
+
+    if (isClear) {
+      await clearContext($)
+    } else {
+      await update($, cleared, () => false)
+      await keepContext($, (await $.session.usage()).context)
+    }
     await refresh($)
 
     return bound

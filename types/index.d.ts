@@ -12,6 +12,8 @@ declare module 'claude-code' {
       reading: Reading | null
       context: Context | null
       now: number
+      /** True from a /clear until the new chat's first response. */
+      cleared: boolean
     }
   }
 }

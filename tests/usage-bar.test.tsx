@@ -128,7 +128,7 @@ test('/clear empties the context at once and keeps the limits', async ($, on) =>
   const clock = mock.clock(on, { now: NOW })
   mock.store(on)
   on('session.start', (_, e) => ({ cwd: e.cwd }))
-  let context: typeof EMPTY = CONTEXT
+  let context: { tokens?: number; window: number; percent?: number } = CONTEXT
   on('session.usage', () => ({ value: { startedAt: NOW, context, rateLimits: [] } }))
   on('session.measure', (_, e) => ({ changed: e.changed }))
   on('session.end', (_, e) => ({ sessionId: e.sessionId }))
@@ -136,7 +136,7 @@ test('/clear empties the context at once and keeps the limits', async ($, on) =>
   await $.session.start(START)
   await $.session.measure({ context: CONTEXT, rateLimits: LIMITS, changed: ['rateLimits'] })
 
-  context = EMPTY
+  // The engine goes on reporting the old chat's last response until a new one.
   await $.session.end({ reason: 'clear', sessionId: 'old', resume: { id: 'old' } } as never)
 
   const ui = await $.ui.mount(HINT)
@@ -149,5 +149,19 @@ test('/clear empties the context at once and keeps the limits', async ($, on) =>
   await clock.advance(11 * MINUTE)
   const later = await $.ui.mount(HINT)
   expect(await later.find({ type: 'Text', text: /^started 3h 1m ago · resets 14:30 \(1h 59m\)$/ })).toBeDefined()
+  expect(await later.find({ type: 'Text', text: /^84k/ })).toBeUndefined()
   await later.unmount()
+
+  // A rate-limit move alone still carries the stale context.
+  await $.session.measure({ context: CONTEXT, rateLimits: LIMITS, changed: ['rateLimits'] })
+  const moved = await $.ui.mount(HINT)
+  expect(await moved.find({ type: 'Text', text: /^84k/ })).toBeUndefined()
+  await moved.unmount()
+
+  // The new chat's first response fills it in again.
+  context = { tokens: 12_000, window: 200_000, percent: 6 }
+  await $.session.measure({ context, rateLimits: LIMITS, changed: ['context'] })
+  const fresh = await $.ui.mount(HINT)
+  expect(await fresh.find({ type: 'Text', text: /^12k \(6%\)$/ })).toBeDefined()
+  await fresh.unmount()
 })

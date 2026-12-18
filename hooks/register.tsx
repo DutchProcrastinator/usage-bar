@@ -199,6 +199,24 @@ export const register: Register = on => {
     return next(e)
   })
 
+  // A /clear starts an empty conversation in this process and fires no
+  // session.start, so the old chat's context would stay until the next tick.
+  on('session.end', async ($, e, next) => {
+    if (e.reason === 'clear') {
+      await update($, chat, old => (old === null ? null : { window: old.window }))
+    }
+
+    return next(e)
+  })
+
+  // A resume, branch or rewind swaps the conversation too: read it once bound.
+  on('session.load', async ($, e, next) => {
+    const bound = await next(e)
+    await refresh($)
+
+    return bound
+  })
+
   // The desktop app draws its hint line under the prompt: the bar goes there,
   // with whatever the app itself had to say kept beneath it.
   on('ui.render', { component: 'PromptHint' }, async ($, e, next) => {

@@ -11,6 +11,7 @@
 - None.
 
 ## Recently Completed
+- [2026-12-18] After /clear the line kept the old chat's context until the next minute tick; it now empties at once (0.5.2).
 - [2026-12-17] Installed at user scope and confirmed in the debug log that a new session loads it.
 - [2026-12-17] Show the context's token count beside its percentage (0.5.1).
 - [2026-12-17] Built the mod: context, 5-hour and weekly limits, start and reset times, color thresholds.

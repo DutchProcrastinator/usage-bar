@@ -123,3 +123,31 @@ test('context turns yellow, orange and red by its tokens', async ($, on) => {
     await ui.unmount()
   }
 })
+
+test('/clear empties the context at once and keeps the limits', async ($, on) => {
+  const clock = mock.clock(on, { now: NOW })
+  mock.store(on)
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  let context: typeof EMPTY = CONTEXT
+  on('session.usage', () => ({ value: { startedAt: NOW, context, rateLimits: [] } }))
+  on('session.measure', (_, e) => ({ changed: e.changed }))
+  on('session.end', (_, e) => ({ sessionId: e.sessionId }))
+
+  await $.session.start(START)
+  await $.session.measure({ context: CONTEXT, rateLimits: LIMITS, changed: ['rateLimits'] })
+
+  context = EMPTY
+  await $.session.end({ reason: 'clear', sessionId: 'old', resume: { id: 'old' } } as never)
+
+  const ui = await $.ui.mount(HINT)
+  expect(await ui.find({ type: 'Text', text: /^84k/ })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: /^–$/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /^34%$/ })).toBeDefined()
+  await ui.unmount()
+
+  // The countdown goes on in the new conversation.
+  await clock.advance(11 * MINUTE)
+  const later = await $.ui.mount(HINT)
+  expect(await later.find({ type: 'Text', text: /^started 3h 1m ago · resets 14:30 \(1h 59m\)$/ })).toBeDefined()
+  await later.unmount()
+})

@@ -14,6 +14,7 @@
 ## Rules
 - The mod must never spend tokens: no `$.model` calls, nothing added to the conversation.
 - The desktop app draws through `PromptHint`; other surfaces through `AbovePrompt`.
+- A `/clear` fires `session.end` (reason `clear`), never `session.start`: reset per-chat state there.
 - `$.store` is shared between sessions: only plan limits go there, never a chat's context.
 - If a stored value's shape changes, change `STORE_KEY`.
 - Bump `version` in `.claude-plugin/plugin.json` on every change to the mod.
@@ -22,7 +23,7 @@
 ## Verify
 - `claude plugin test .`
 - `claude plugin validate .`
-- `tsc -p .` (needs `.claude-plugin/types/`, which Claude Code writes when it loads the mod from a development folder)
+- `tsc -p . --noEmit` (without `--noEmit` it writes stray `.js` files; needs `.claude-plugin/types/`, which Claude Code writes when it loads the mod from a development folder)
 
 ## Release to the installed copy
 - Sessions run the copy installed from GitHub, not this folder. After pushing a version bump: `claude plugin marketplace update usage-bar`, then `claude plugin update usage-bar@usage-bar`. Open sessions need a restart.
